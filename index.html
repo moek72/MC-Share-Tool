@@ -1,0 +1,1681 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>M&C – Share Tool</title>
+<meta name="theme-color" content="#0b1220" />
+<style>
+:root{
+  --bg:#0b1220;--card:#101b33;--line:#2c3e66;--btn:#13224a;--green:#1d3b2a;
+  --txt:#fff;--muted:#a7b3d4;--accent:#37d7ff;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:var(--bg);color:var(--txt);}
+header{padding:14px;background:#0e1a33;font-weight:900;position:sticky;top:0;z-index:10}
+main{padding:14px;max-width:760px;margin:0 auto}
+.card{background:var(--card);border-radius:16px;padding:14px;border:1px solid rgba(44,62,102,.7)}
+.hidden{display:none}
+h2{margin:0 0 10px;font-size:16px}
+button{
+  width:100%;padding:14px;margin:6px 0;border-radius:12px;border:1px solid var(--line);
+  background:var(--btn);color:var(--txt);font-size:15px;font-weight:900;cursor:pointer;
+}
+button.green{background:var(--green);border-color:#3d7a5c}
+button.back{background:#222}
+button.small{padding:10px 12px;font-size:14px;font-weight:900;width:auto;white-space:nowrap}
+label{display:block;font-size:12px;color:var(--muted);margin-top:12px}
+input,select{
+  width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);
+  background:#0b1220;color:var(--txt);margin-top:6px;outline:none;
+}
+.toolbar{
+  display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  margin-top:10px;
+}
+.toolbar .badge{flex:1;min-width:140px}
+.toolbar .right{display:flex;gap:10px;align-items:center}
+.smalltxt{font-size:12px;color:var(--muted);margin-top:8px}
+.preview{
+  background:rgba(55,215,255,.06);
+  border:1px dashed rgba(55,215,255,.45);
+  border-radius:12px;
+  padding:10px;
+  margin-top:12px;
+  white-space:pre-wrap;
+  word-break:break-word;
+  font-size:13px;
+  line-height:1.35;
+}
+.fileInput{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%);
+  bottom:14px;background:rgba(0,0,0,.86);
+  border:1px solid rgba(44,62,102,.9);
+  padding:10px 12px;border-radius:999px;
+  display:none;max-width:92vw;z-index:50
+}
+.hr{height:1px;background:rgba(44,62,102,.7);margin:12px 0}
+.badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:8px 12px;border:1px solid rgba(55,215,255,.35);
+  border-radius:999px;background:rgba(55,215,255,.08);
+  color:var(--muted);font-size:12px;font-weight:800
+}
+.itemRow{
+  border:1px solid rgba(44,62,102,.6);
+  border-radius:12px;
+  padding:10px;
+  margin-top:10px;
+  background:rgba(0,0,0,.10);
+}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row > *{flex:1;min-width:140px}
+.tools{display:flex;gap:10px;margin-top:8px;justify-content:flex-end}
+.tools button{width:auto}
+.grid2{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:520px){.grid2{grid-template-columns:1fr 1fr}}
+
+/* Overzicht materialen - visuele lijst */
+.matOverview{margin-top:14px}
+.matSection{
+  background:rgba(0,0,0,.15);
+  border-radius:14px;
+  padding:14px;
+  margin-bottom:12px;
+}
+.matSection.verbruikt{
+  border:2px solid rgba(55,215,255,.65);
+  background:rgba(55,215,255,.06);
+}
+.matSection.grijp{
+  border:2px solid rgba(120,220,100,.7);
+  background:rgba(120,220,100,.08);
+}
+.matSectionTitle{
+  font-weight:900;
+  font-size:14px;
+  margin-bottom:10px;
+  padding-bottom:8px;
+  border-bottom:1px solid rgba(255,255,255,.1);
+}
+.matSection.verbruikt .matSectionTitle{
+  color:#5dddff;
+}
+.matSection.grijp .matSectionTitle{
+  color:#8ef075;
+}
+.matListItem{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:8px 10px;
+  margin:6px 0;
+  background:rgba(255,255,255,.03);
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,.08);
+}
+.matListQty{
+  min-width:46px;
+  text-align:center;
+  font-weight:900;
+  color:var(--accent);
+  font-size:14px;
+}
+.matListName{
+  flex:1;
+  font-size:14px;
+}
+.matOverviewHeader{
+  margin-bottom:12px;
+  padding-bottom:10px;
+  border-bottom:1px solid rgba(255,255,255,.15);
+}
+.matOverviewHeader h3{
+  margin:0 0 4px;
+  font-size:15px;
+}
+.matOverviewHeader .timestamp{
+  font-size:12px;
+  color:var(--muted);
+}
+
+.topbar{
+  position:sticky; top:0; z-index:20;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px; background:#0e1a33; font-weight:900;
+}
+.topbar .title{font-size:18px}
+.topbar .buttons{display:flex;gap:10px;align-items:center}
+.miniGreen{
+  width:44px; height:44px; border-radius:12px;
+  border:1px solid rgba(44,62,102,.8);
+  background:#1d3b2a; color:#fff;
+  font-size:22px; line-height:1;
+  display:flex; align-items:center; justify-content:center;
+  opacity:.95;
+}
+.miniGreen:active{transform:scale(.98);opacity:1;}
+.miniHome{
+  width:44px; height:44px; border-radius:12px;
+  border:1px solid rgba(55,215,255,.6);
+  background:rgba(55,215,255,.15); color:#37d7ff;
+  font-size:20px; line-height:1;
+  display:flex; align-items:center; justify-content:center;
+  opacity:.95;
+}
+.miniHome:active{transform:scale(.98);opacity:1;background:rgba(55,215,255,.25);}
+
+
+.action-row{
+  display:flex;
+  gap:12px;
+}
+.action-row .btn{
+  flex:1;
+}
+
+
+.action-row{
+  display:flex;
+  gap:12px;
+}
+.action-row button{
+  flex:1 1 0;
+  width:50%;
+  height:56px;
+}
+
+
+.action-row button{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  line-height:1.2;
+}
+.action-row .sub{
+  font-size:12px;
+  opacity:.8;
+}
+
+
+/* Verberg oude 'Terug' knoppen (per sectie) */
+button.back, .small.back { display: none !important; }
+
+/* Floating terug-knop rechtsonder */
+#backFab{
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  width: 54px;
+  height: 54px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.22);
+  color: rgba(255,255,255,0.92);
+  display: none;              /* default: verborgen op home */
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  line-height: 1;
+  z-index: 9999;
+  -webkit-tap-highlight-color: transparent;
+}
+#backFab:active{
+  background: rgba(255,255,255,0.18);
+}
+
+
+  
+
+  .back-btn:active {
+    background: rgba(64, 180, 180, 0.38);
+  }
+
+
+  
+
+  .back-btn:active {
+    background: rgba(40, 120, 140, 0.35);
+  }
+
+
+  
+
+  .back-btn:active {
+    background: rgba(40, 120, 160, 0.55);
+  }
+
+
+  
+
+  .back-btn:active {
+    background: #3aa6bc;
+  }
+
+
+  
+  #backFab:active{
+    background: #1b7a4d !important;
+  }
+
+
+  
+
+  #backFab:active {
+    color: rgba(160, 210, 255, 1);
+  }
+
+
+  
+
+  #backFab:active {
+    color: rgba(180, 220, 255, 1);
+  }
+
+
+  /* TERUG – chevron <, wit, duidelijker */
+  #backFab {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+
+    font-size: 38px;
+    font-weight: 900;
+    line-height: 1;
+
+    color: rgba(255,255,255,0.9);
+    cursor: pointer;
+  }
+
+  #backFab:active {
+    color: rgba(255,255,255,1);
+  }
+
+
+/* Verbruikte materialen */
+.subtabs{display:flex;gap:10px;margin:10px 0 8px}
+.subtab{flex:1;background:var(--btn);border:1px solid var(--line);color:var(--txt);padding:10px 12px;border-radius:14px;opacity:.75}
+.subtab.active{opacity:1;border-color:#5b78b8}
+.pickupPanel{margin:10px 0}
+.chipGrid{display:flex;flex-wrap:wrap;gap:10px}
+.chip{background:#0f1a33;border:1px solid var(--line);color:var(--txt);padding:10px 12px;border-radius:999px}
+.preview{white-space:pre-wrap;background:rgba(255,255,255,0.03);border:1px dashed rgba(255,255,255,0.18);border-radius:16px;padding:14px;min-height:80px}
+.pickRow{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.pickItem{flex:1;min-width:200px}
+.pickTools{display:flex;gap:10px}
+
+/* Item lijst styling */
+.itemList{
+  margin-top:12px;
+  margin-bottom:6px;
+}
+.itemListRow{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 12px;
+  margin:6px 0;
+  background:rgba(255,255,255,.03);
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,.08);
+}
+.itemListQty{
+  min-width:50px;
+  text-align:left;
+  font-weight:900;
+  color:var(--accent);
+  font-size:14px;
+}
+.itemListName{
+  flex:1;
+  font-size:14px;
+}
+.itemListDel{
+  background:rgba(255,80,80,.15);
+  border:1px solid rgba(255,80,80,.35);
+  color:#ff6b6b;
+  width:38px;
+  height:38px;
+  border-radius:8px;
+  font-size:18px;
+  padding:0;
+  margin:0;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.itemListDel:active{
+  background:rgba(255,80,80,.25);
+}
+
+/* Gekleurde badges */
+.badge.blue{
+  border-color:rgba(55,215,255,.45);
+  background:rgba(55,215,255,.10);
+  color:#5dddff;
+}
+.badge.green{
+  border-color:rgba(120,220,100,.45);
+  background:rgba(120,220,100,.10);
+  color:#8ef075;
+}
+
+/* Rode knop voor leeg */
+button.red{
+  background:rgba(255,60,60,.12);
+  border-color:rgba(255,80,80,.35);
+  color:#ff8080;
+}
+button.red:active{
+  background:rgba(255,60,60,.20);
+}
+
+
+</style>
+  <!-- PWA Meta Tags -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#37d7ff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="M&C Share">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="description" content="Share Tool voor monteurs - Materialen, ILOQ, Canvas/ODD delen via WhatsApp">
+</head>
+<body>
+<header class="topbar">
+  <div class="title">M&C – Share Tool</div>
+  <div class="buttons">
+    <button id="homeBtn" class="miniHome" title="Naar home">🏠</button>
+    <button id="clearMini" class="miniGreen" title="Alles leegmaken">♻︎</button>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="card">
+    <h2>Start</h2>
+
+    <label>WRK / REQ (1x invullen, wordt overal gebruikt)</label>
+    <input id="globalWrk" placeholder="35-WRK-..." autocomplete="off">
+
+    <div class="hr"></div>
+
+    <button onclick="show('mat')">Materialen</button>
+    <button onclick="show('iloq')">iLoq</button>
+    <button onclick="show('canvas')">ODD / Canvas</button>
+    <button onclick="show('verbruik')">Verbruikte Voorraad & Bestellen</button>
+    <button onclick="show('handleiding')">📖 Gebruiksaanwijzing</button>
+
+    <div class="hr"></div>
+
+    <label>Kastnaam</label>
+    <input id="alarmKast" placeholder="voer hier in wat je wilt checken" autocomplete="off">
+
+    <div class="row" style="margin-top:10px;display:flex;gap:10px">
+      <button class="green" style="flex:1;width:auto!important;height:56px;display:flex;align-items:center;justify-content:center" onclick="alarm('SC')">Alarm Check<br>SC</button>
+      <button class="green" style="flex:1;width:auto!important;height:56px;display:flex;align-items:center;justify-content:center" onclick="alarm('ODD')">Alarm Check<br>ODD</button>
+    </div>
+  </section>
+
+  <section id="mat" class="card hidden">
+    <button class="back" onclick="show('home')">< Terug</button>
+    <h2>Materialen</h2>
+
+    <label>WRK / REQ (wordt meegestuurd)</label>
+    <input id="matWrkMirror" placeholder="35-WRK-..." autocomplete="off">
+
+    <div style="margin-top:12px">
+      <span class="badge">Onderdelen</span>
+    </div>
+    <div id="matLines"></div>
+    <button onclick="addMatLine()" style="width:100%;padding:8px;font-size:13px;margin:8px 0 0 0;border:1px dashed rgba(255,255,255,0.3);background:transparent">Extra onderdeel toevoegen</button>
+
+    <div class="hr" style="background:rgba(55,215,255,0.3)"></div>
+
+    <div style="margin-top:12px">
+      <span class="badge" style="border-color:rgba(55,215,255,0.5)">Foto's</span>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <div style="flex:1">
+        <input class="fileInput" id="matOld" type="file" accept="image/*">
+        <button onclick="pickPhoto('matOld')" style="width:100%">📷 OUD</button>
+        <div class="smalltxt" id="matOldS">Geen foto</div>
+      </div>
+      <div style="flex:1">
+        <input class="fileInput" id="matNew" type="file" accept="image/*">
+        <button onclick="pickPhoto('matNew')" style="width:100%">📷 NIEUW</button>
+        <div class="smalltxt" id="matNewS">Geen foto</div>
+      </div>
+    </div>
+
+    <button class="small" onclick="addExtraPhoto()" style="width:100%;margin-top:8px;border:1px dashed rgba(255,255,255,0.3);background:transparent;font-size:13px;padding:8px">Extra foto toevoegen</button>
+
+    <div id="matExtras"></div>
+
+    <div class="preview" id="matPrev">—</div>
+
+    <div class="row" style="margin-top:10px;display:flex;gap:10px">
+      <button class="green" onclick="shareMat()">🟢 Delen</button>
+      <button onclick="copyText(matMessage())">📋 Kopieer tekst</button>
+    </div>
+    
+    
+  
+    <div style="margin-top:12px;text-align:center">
+      <button class="small back" onclick="show('home')" aria-label="Terug naar start">< Terug</button>
+    </div>
+</section>
+
+  <section id="iloq" class="card hidden">
+    <button class="back" onclick="show('home')">< Terug</button>
+    <h2>ILOQ</h2>
+
+    <label>WRK / REQ (wordt meegestuurd)</label>
+    <input id="iloqWrkMirror" placeholder="35-WRK-..." autocomplete="off">
+
+    <div class="grid2" style="margin-top:10px">
+      <div>
+        <label>iLoq Serienummer</label>
+        <div style="display:flex;align-items:center;gap:8px">
+          <input id="iloqNo" inputmode="numeric" pattern="[0-9]*" placeholder="minimaal 8 cijfers" autocomplete="off" style="flex:1">
+          <span id="iloqCheck" style="font-size:24px;color:lime;display:none">✓</span>
+        </div>
+      </div>
+      <div>
+        <label>Juno Serienummer</label>
+        <input id="junoNo" inputmode="numeric" pattern="[0-9]*" placeholder="Indien aanwezig" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="hr"></div>
+
+    <span class="badge">Foto’s</span>
+
+    <div class="grid2" style="margin-top:10px">
+      <div>
+        <label>Foto 1 (camera/galerij)</label>
+        <input class="fileInput" id="iloq1" type="file" accept="image/*">
+        <button onclick="pickPhoto('iloq1')">🖼️/📷 Foto 1</button>
+        <div class="smalltxt" id="iloq1S">Geen foto</div>
+      </div>
+      <div>
+        <label>Foto 2 (camera/galerij)</label>
+        <input class="fileInput" id="iloq2" type="file" accept="image/*">
+        <button onclick="pickPhoto('iloq2')">🖼️/📷 Foto 2</button>
+        <div class="smalltxt" id="iloq2S">Geen foto</div>
+      </div>
+    </div>
+
+    <div class="preview" id="iloqPrev">—</div>
+
+    <div class="row" style="margin-top:10px;display:flex;gap:10px">
+      <button class="green" onclick="shareIloq()">🟢 Delen</button>
+      <button onclick="copyText(iloqMessage())">📋 Kopieer tekst</button>
+    </div>
+    
+    
+  
+    <div style="margin-top:12px;text-align:center">
+      <button class="small back" onclick="show('home')" aria-label="Terug naar start">< Terug</button>
+    </div>
+</section>
+
+  <section id="canvas" class="card hidden">
+    <button class="back" onclick="show('home')">< Terug</button>
+    <h2>ODD / Canvas</h2>
+
+    <label>KVD ODD</label>
+    <input id="c_kvd_start" placeholder="Moe-K" autocomplete="off">
+
+    <label>UCC</label>
+    <input id="c_ucc" placeholder="H 204  N  1  4" autocomplete="off">
+
+    <label>TFC</label>
+    <input id="c_tfc" placeholder="202s268" autocomplete="off">
+
+    <div class="hr"></div>
+
+    </div>
+    
+
+    <div id="routeRows"></div>
+
+    <div class="smalltxt">Tip: voeg extra kasten toe met <b>+ KVD</b> (naast <b>Verwijder</b>). Max 3.</div>
+<div class="preview" id="canPrev">—</div>
+
+    <div class="row" style="margin-top:10px;display:flex;gap:10px">
+      <button class="green" onclick="shareCanvas()">🟢 Delen</button>
+      <button onclick="copyText(canvasMessage())">📋 Kopieer tekst</button>
+    </div>
+  
+    <div style="margin-top:12px;text-align:center">
+      <button class="small back" onclick="show('home')" aria-label="Terug naar start">< Terug</button>
+    </div>
+</section>
+
+
+  <section id="handleiding" class="card hidden">
+    <button class="back" onclick="show('home')">< Terug</button>
+    <h2>📖 Gebruiksaanwijzing</h2>
+    <div style="background:rgba(55,215,255,.1);border:2px solid rgba(55,215,255,.4);border-radius:14px;padding:20px;margin:20px 0;text-align:center">
+      <h3 style="margin:0 0 16px;color:#37d7ff;font-size:18px">✨ Help mij deze pagina te verbeteren!</h3>
+      <p style="line-height:1.6;margin:16px 0;font-size:15px">We willen een duidelijke gebruiksaanwijzing maken, maar daarvoor hebben we <strong>jouw input</strong> nodig!</p>
+      <p style="line-height:1.6;margin:16px 0;font-size:15px">Heb je foto's, instructies, tips of suggesties? Stuur ze naar mij! Samen maken we deze handleiding compleet.</p>
+      <div class="hr" style="margin:24px 0"></div>
+      <h4 style="margin:16px 0 12px;color:#37d7ff;font-size:16px">📱 Stuur je input via:</h4>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:16px">
+        <button class="green" onclick="openWAtoMoek('Hey! Ik heb input voor de gebruiksaanwijzing van de M&C Share Tool 📖')" style="font-size:16px;padding:16px">💬 WhatsApp naar Moek</button>
+        <button onclick="window.location.href='mailto:mukesh.Jagroep@breijer.nl?subject=Input voor M&C Share Tool - Gebruiksaanwijzing&body=Hey Moek,%0A%0AIk heb de volgende input voor de gebruiksaanwijzing:%0A%0A'" style="font-size:16px;padding:16px">✉️ Email naar <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="422f372927312a6c082325302d2732022030272b2827306c2c2e">[email&#160;protected]</a></button>
+      </div>
+      <p style="line-height:1.6;margin:24px 0 0;font-size:13px;color:var(--muted)">Bedankt voor je hulp! 🙏</p>
+    </div>
+    <div style="margin-top:12px;text-align:center"><button class="small back" onclick="show('home')" aria-label="Terug naar start">< Terug</button></div>
+  </section>
+  <div class="toast" id="toast">—</div>
+</main>
+
+  <section id="verbruik" class="card hidden">
+    <h2>Verbruikte Voorraad & Bestellen</h2>
+
+    <!-- SECTIE 1: VERBRUIKTE MATERIALEN -->
+    <div class="toolbar">
+      <span class="badge blue">🔧 Verbruikte materialen</span>
+    </div>
+
+    <div class="row" style="margin-top:10px">
+      <div style="flex:2">
+        <label>Kies materiaal</label>
+        <select id="consumedSelect">
+          <option value=""></option>
+          <option value="MLE slot 24 V (SC)">MLE slot 24 V (SC)</option>
+          <option value="Slot 1700 (SC)">Slot 1700 (SC)</option>
+          <option value="Slot Mini POP">Slot Mini POP</option>
+          <option value="Slot OAP incl Iloq">Slot OAP incl Iloq</option>
+          <option value="Deurhendel 1600 (2 scharnieren)">Deurhendel 1600 (2 scharnieren)</option>
+          <option value="Deurhendel 1600 (3 scharnieren)">Deurhendel 1600 (3 scharnieren)</option>
+          <option value="Adio 16">Adio 16</option>
+          <option value="Adio 15">Adio 15</option>
+          <option value="Warmtewisselaar Type...">Warmtewisselaar Type...</option>
+          <option value="__custom__">Anders…</option>
+        </select>
+        <input id="consumedCustom" class="hidden" placeholder="Typ materiaal..." autocomplete="off" style="margin-top:6px">
+      </div>
+      <div style="max-width:80px">
+        <label>Aantal</label>
+        <input id="consumedQty" inputmode="numeric" pattern="[0-9]*" value="1">
+      </div>
+    </div>
+    <div class="tools">
+      <button class="small" onclick="addConsumedSelected()">+ Toevoegen</button>
+    </div>
+
+    <div class="hr"></div>
+
+    <!-- SECTIE 2: GRIJPVOORRAAD -->
+    <div class="toolbar">
+      <span class="badge green">📦 Grijpvoorraad</span>
+    </div>
+
+    <div class="subtabs">
+      <button id="tabGrip" class="subtab active" onclick="setPickupTab('grip')">Grijpmateriaal</button>
+      <button id="tabOther" class="subtab" onclick="setPickupTab('other')">Overig</button>
+    </div>
+
+    <div id="pickupGrip" class="pickupPanel">
+      <div class="row">
+        <div style="flex:2">
+          <label>Kies grijpmateriaal</label>
+          <select id="gripSelect">
+            <option value="WD-40">WD-40</option>
+            <option value="Ducttape">Ducttape</option>
+            <option value="Purschuim">Purschuim</option>
+            <option value="Slotspray">Slotspray</option>
+            <option value="Schroeven">Schroeven</option>
+            <option value="Cilinders">Cilinders</option>
+          </select>
+        </div>
+        <div style="max-width:80px">
+          <label>Aantal</label>
+          <input id="gripQty" inputmode="numeric" pattern="[0-9]*" value="1">
+        </div>
+      </div>
+      <div class="tools">
+        <button class="small" onclick="addGripSelected()">+ Toevoegen</button>
+      </div>
+    </div>
+
+    <div id="pickupOther" class="pickupPanel hidden">
+      <div class="row">
+        <div style="flex:2">
+          <label>Anders</label>
+          <input id="pickupCustom" placeholder="Typ materiaal..." autocomplete="off">
+        </div>
+        <div style="max-width:80px">
+          <label>Aantal</label>
+          <input id="pickupQty" inputmode="numeric" pattern="[0-9]*" value="1">
+        </div>
+      </div>
+      <div class="tools">
+        <button class="small" onclick="addPickupCustom()">+ Toevoegen</button>
+      </div>
+    </div>
+
+    <div class="hr"></div>
+
+    <!-- OVERZICHT - De hoofdlijst met alle materialen -->
+    <div class="toolbar">
+      <span class="badge">📋 Overzicht materialen</span>
+      <div class="right" id="clearAllBtn" style="display:none">
+        <button class="small red" onclick="clearAllMaterials()">🗑️ Leeg alles</button>
+      </div>
+    </div>
+    <div id="allMatVisual" class="matOverview">
+      <!-- Wordt gevuld door JavaScript -->
+    </div>
+
+    <div class="hr"></div>
+
+    <!-- DELEN KNOPPEN ONDERAAN -->
+    <div class="row" style="margin-top:10px;display:flex;gap:10px">
+      <button class="green" onclick="openWA(allMaterialsMessage())">🟢 Delen</button>
+      <button onclick="copyText(allMaterialsMessage())">📋 Kopieer tekst</button>
+    </div>
+
+    <div style="margin-top:12px;text-align:center">
+      <button class="small back" onclick="show('home')" aria-label="Terug naar start">< Terug</button>
+    </div>
+  </section>
+
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+
+let CURRENT = 'home';
+function updateBackFab(){
+  const b = document.getElementById('backFab');
+  if(b) b.style.display = (CURRENT === 'home') ? 'none' : 'flex';
+  
+  const homeBtn = document.getElementById('homeBtn');
+  if(homeBtn) homeBtn.style.display = (CURRENT === 'home') ? 'none' : 'flex';
+}
+function smartBack(){
+  // In deze tool is 'terug' gewoon terug naar de start (home)
+  if(CURRENT !== 'home') show('home');
+}
+
+
+const SECTIONS = ['home','mat','iloq','canvas','verbruik','handleiding'];
+const MAT_PRESETS = [
+  'Adio 15','Adio 16',
+  'MLE slot 24 V (SC)','Slot A1700 (SC)','Slot Mini POP','Slot OAP incl Iloq',
+  'Deurhendel A1600 (2 scharnieren)','Deurhendel A1600 (3 scharnieren)',
+  'Warmtewisselaar'
+];
+
+function $(id){ return document.getElementById(id); }
+function show(id){
+  SECTIONS.forEach(s => $(s).classList.add('hidden'));
+  $(id).classList.remove('hidden');
+
+  if(id === 'mat' && $('matLines').children.length === 0) addMatLine('', '1');
+  if(id === 'canvas' && $('routeRows').children.length === 0) addRouteRow('', '');
+
+  
+  if(id === 'canvas') setTimeout(refreshRouteActions, 0);
+  if(id === 'verbruik'){ setTimeout(refreshVerbruik,0); }
+
+$('matWrkMirror').value = $('globalWrk').value || '';
+  refreshAll();
+  CURRENT = id;
+  updateBackFab();
+}
+
+// AUTO-REFRESH: rebuild previews on any input/change
+document.addEventListener('input', () => {
+  try{ refreshAll(); }catch(e){}
+});
+document.addEventListener('change', () => {
+  try{ refreshAll(); }catch(e){}
+});
+
+function pick(id){ 
+  $(id).click(); 
+}
+
+// Custom photo picker met keuzemenu
+function pickPhoto(id){
+  // Maak twee inputs: een voor camera, een voor galerij
+  const input = $(id);
+  
+  // Creëer overlay menu
+  const overlay = document.createElement('div');
+  overlay.style.cssText = `
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 10000;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 20px;
+  `;
+  
+  const menu = document.createElement('div');
+  menu.style.cssText = `
+    background: #1a2942;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 400px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  `;
+  
+  menu.innerHTML = `
+    <div style="padding: 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); color: #a7b3d4; font-size: 14px;">
+      Kies een optie
+    </div>
+    <button id="btnCamera" style="width: 100%; padding: 18px; background: transparent; border: none; border-bottom: 1px solid rgba(255,255,255,0.1); color: #fff; font-size: 16px; text-align: center; cursor: pointer;">
+      📷 Camera
+    </button>
+    <button id="btnGallery" style="width: 100%; padding: 18px; background: transparent; border: none; border-bottom: 1px solid rgba(255,255,255,0.1); color: #fff; font-size: 16px; text-align: center; cursor: pointer;">
+      🖼️ Galerij
+    </button>
+    <button id="btnCancel" style="width: 100%; padding: 18px; background: transparent; border: none; color: #ff6b6b; font-size: 16px; text-align: center; cursor: pointer;">
+      Annuleer
+    </button>
+  `;
+  
+  overlay.appendChild(menu);
+  document.body.appendChild(overlay);
+  
+  // Event handlers
+  menu.querySelector('#btnCamera').onclick = () => {
+    document.body.removeChild(overlay);
+    input.setAttribute('capture', 'environment');
+    input.click();
+    setTimeout(() => input.removeAttribute('capture'), 100);
+  };
+  
+  menu.querySelector('#btnGallery').onclick = () => {
+    document.body.removeChild(overlay);
+    input.removeAttribute('capture');
+    input.click();
+  };
+  
+  menu.querySelector('#btnCancel').onclick = () => {
+    document.body.removeChild(overlay);
+  };
+  
+  overlay.onclick = (e) => {
+    if(e.target === overlay) document.body.removeChild(overlay);
+  };
+}
+
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(t._t);
+  t._t = setTimeout(()=>t.style.display='none', 2200);
+}
+function openWA(text){ window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank'); }
+function openWAtoMoek(text){ const phoneNumber = '31657331096'; window.open('https://wa.me/' + phoneNumber + '?text=' + encodeURIComponent(text), '_blank'); }
+async function shareTextOnly(text){
+  if(navigator.share){
+    try{ await navigator.share({ text }); return true; }catch(e){}
+  }
+  openWA(text);
+  return false;
+}
+function alarm(type){
+  const kast = ($('alarmKast').value||'').trim();
+  if(!kast){ alert('Vul kastnaam'); return; }
+  openWA(kast + '\nGraag alarmcheck uitvoeren: ' + type);
+}
+
+// WRK sync (home <-> materialen <-> iloq)
+$('globalWrk').addEventListener('input', ()=>{
+  $('matWrkMirror').value = $('globalWrk').value;
+  if($('iloqWrkMirror')) $('iloqWrkMirror').value = $('globalWrk').value;
+  refreshMat(); refreshIloq();
+});
+$('matWrkMirror').addEventListener('input', ()=>{
+  $('globalWrk').value = $('matWrkMirror').value;
+  if($('iloqWrkMirror')) $('iloqWrkMirror').value = $('matWrkMirror').value;
+  refreshMat(); refreshIloq();
+});
+if($('iloqWrkMirror')){
+  $('iloqWrkMirror').addEventListener('input', ()=>{
+    $('globalWrk').value = $('iloqWrkMirror').value;
+    $('matWrkMirror').value = $('iloqWrkMirror').value;
+    refreshMat(); refreshIloq();
+  });
+}
+
+// iLoq validation check (show checkmark when 8 digits)
+$('iloqNo').addEventListener('input', ()=>{
+  const val = ($('iloqNo').value||'').trim();
+  const check = $('iloqCheck');
+  if(val.length === 8){
+    check.style.display = 'inline';
+  } else {
+    check.style.display = 'none';
+  }
+  refreshIloq();
+});
+
+// Materials
+let matLineId = 0;
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m=>({ "&":"&amp;","<":"<",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+function addMatLine(item='', qty='1'){
+  const id = ++matLineId;
+  const wrap = document.createElement('div');
+  wrap.className = 'itemRow';
+  wrap.id = 'matLine_' + id;
+  wrap.dataset.id = String(id);
+
+  const opts = ['<option value=""></option>']
+    .concat(MAT_PRESETS.map(x=> `<option>${escapeHtml(x)}</option>`))
+    .concat(['<option value="__custom__">Anders…</option>'])
+    .join('');
+
+  wrap.innerHTML = `
+    <div style="margin-bottom:12px">
+      <label style="margin:0 0 8px 0;display:block">Aantal</label>
+      <div style="display:flex;gap:4px;align-items:center;margin-bottom:12px">
+        <button onclick="changeQty(${id}, -1)" class="small" style="padding:8px 10px;margin:0;font-size:16px">−</button>
+        <input class="matQty" inputmode="numeric" pattern="[0-9]*" value="${escapeHtml(qty)}" style="width:50px;flex:none;text-align:center">
+        <button onclick="changeQty(${id}, 1)" class="small" style="padding:8px 10px;margin:0;font-size:16px">+</button>
+        <span onclick="removeMatLine(${id})" style="cursor:pointer;font-size:22px;line-height:1;margin-left:8px" title="Verwijder">🗑️</span>
+      </div>
+      <label>Onderdeel</label>
+      <select class="matSel">${opts}</select>
+      <input class="matCustom hidden" placeholder="Typ onderdeel..." autocomplete="off">
+    </div>
+  `;
+  $('matLines').appendChild(wrap);
+
+  const sel = wrap.querySelector('.matSel');
+  const custom = wrap.querySelector('.matCustom');
+  const qtyEl = wrap.querySelector('.matQty');
+
+  function applyVal(v){
+    if(v === '__custom__'){
+      custom.classList.remove('hidden');
+      custom.value = custom.value || '';
+      custom.focus();
+    }else{
+      custom.classList.add('hidden');
+      custom.value = v || '';
+    }
+    refreshMat();
+    refreshVerbruik();
+  }
+  sel.addEventListener('change', ()=> applyVal(sel.value));
+  custom.addEventListener('input', ()=>{ refreshMat(); refreshVerbruik(); });
+  qtyEl.addEventListener('input', ()=>{ refreshMat(); refreshVerbruik(); });
+
+  if(item && MAT_PRESETS.includes(item)){ sel.value = item; applyVal(item); }
+  else if(item){ sel.value = '__custom__'; custom.classList.remove('hidden'); custom.value = item; }
+  else sel.value = '';
+  refreshMat();
+  refreshVerbruik(); // update ook de verbruik lijsten
+}
+function removeMatLine(id){
+  const node = $('matLine_' + id);
+  if(node) node.remove();
+  refreshMat();
+  refreshVerbruik(); // update ook de verbruik lijsten
+}
+
+window.changeQty = function(lineId, delta){
+  const line = $('matLine_' + lineId);
+  if(!line) return;
+  const input = line.querySelector('.matQty');
+  if(!input) return;
+  let val = parseInt(input.value) || 1;
+  val = Math.max(1, val + delta); // Minimum 1
+  input.value = val;
+  refreshMat();
+}
+
+function matItems(){
+  const rows = [...$('matLines').children];
+  const out = [];
+  for(const r of rows){
+    const qty = (r.querySelector('.matQty').value||'').trim() || '1';
+    const sel = r.querySelector('.matSel').value;
+    const custom = (r.querySelector('.matCustom').value||'').trim();
+    const item = (sel === '__custom__') ? custom : (sel || custom);
+    if(item) out.push({qty, item});
+  }
+  return out;
+}
+function matMessage(){
+  const wrk = ($('globalWrk').value||'').trim();
+  const items = matItems();
+  const lines = [];
+  if(wrk) lines.push(wrk);
+  lines.push('Materialen vervangen');
+  if(items.length){
+    for(const it of items){
+      const q = it.qty && it.qty !== '1' ? `${it.qty}x ` : '';
+      lines.push(`- ${q}${it.item}`);
+    }
+  } else lines.push('- (geen onderdeel ingevuld)');
+  return lines.join('\n');
+}
+function refreshMat(){ $('matPrev').textContent = matMessage(); }
+// Verbruikte materialen (verbruikt + magazijnlijst)
+const PICKUP_KEY = 'mc_pickup_items_v1';
+let PICKUP = [];
+
+function loadPickup(){
+  try{ PICKUP = JSON.parse(localStorage.getItem(PICKUP_KEY) || '[]') || []; }
+  catch{ PICKUP = []; }
+}
+function savePickup(){
+  localStorage.setItem(PICKUP_KEY, JSON.stringify(PICKUP));
+}
+function normQty(q){
+  const s = (q||'').toString().trim();
+  return s && /^[0-9]+$/.test(s) ? s : '1';
+}
+function addPickup(name, qty='1'){
+  const item = (name||'').trim();
+  if(!item) return;
+  qty = normQty(qty);
+
+  const found = PICKUP.find(x => x.item.toLowerCase() === item.toLowerCase());
+  if(found){
+    // tel op
+    const a = parseInt(found.qty||'1',10);
+    const b = parseInt(qty||'1',10);
+    found.qty = String(a + b);
+  } else {
+    PICKUP.push({ item, qty });
+  }
+  savePickup();
+  refreshVerbruik();
+  toast('Toegevoegd');
+}
+
+function addGripSelected(){
+  const sel = document.getElementById('gripSelect');
+  const qtyEl = document.getElementById('gripQty');
+  const item = (sel && sel.value) ? sel.value : '';
+  const qty = qtyEl ? qtyEl.value : '1';
+  addPickup(item, qty);
+  if(qtyEl) qtyEl.value = '1';
+}
+
+function addPickupCustom(){
+  const item = ($('pickupCustom').value||'').trim();
+  const qty = normQty($('pickupQty').value||'1');
+  if(!item){ toast('Vul materiaal in'); return; }
+  $('pickupCustom').value = '';
+  $('pickupQty').value = '1';
+  addPickup(item, qty);
+}
+
+function addConsumedSelected(){
+  const sel = $('consumedSelect');
+  const customInput = $('consumedCustom');
+  const qtyEl = $('consumedQty');
+  
+  let item = '';
+  if(sel.value === '__custom__'){
+    item = (customInput.value||'').trim();
+    if(!item){ toast('Vul materiaal in'); return; }
+  } else {
+    item = sel.value;
+    if(!item){ toast('Selecteer materiaal'); return; }
+  }
+  
+  const qty = normQty(qtyEl.value||'1');
+  
+  // Voeg toe aan materialen tab (niet pickup)
+  addMatLine(item, qty);
+  
+  // Reset
+  sel.value = '';
+  customInput.value = '';
+  customInput.classList.add('hidden');
+  qtyEl.value = '1';
+  
+  toast('Toegevoegd aan verbruikte materialen');
+  refreshAll();
+}
+
+function removePickup(idx){
+  PICKUP.splice(idx,1);
+  savePickup();
+  refreshVerbruik();
+  toast('Verwijderd');
+}
+
+function clearPickup(){
+  if(!PICKUP.length){ toast('Grijpvoorraad is al leeg'); return; }
+  if(!confirm('Grijpvoorraad leegmaken?')) return;
+  PICKUP = [];
+  try{ localStorage.removeItem(PICKUP_KEY); }catch(e){}
+  refreshVerbruik();
+  toast('Grijpvoorraad geleegd');
+}
+
+function clearConsumed(){
+  const lines = $('matLines');
+  if(!lines || lines.children.length === 0){ 
+    toast('Verbruikte materialen is al leeg'); 
+    return; 
+  }
+  if(!confirm('Verbruikte materialen leegmaken?')) return;
+  lines.innerHTML = '';
+  refreshVerbruik();
+  toast('Verbruikte materialen geleegd');
+}
+
+function clearAllMaterials(){
+  const hasMats = $('matLines').children.length > 0;
+  const hasPickup = PICKUP.length > 0;
+  
+  if(!hasMats && !hasPickup){
+    toast('Alles is al leeg');
+    return;
+  }
+  
+  if(!confirm('Alle materialen (verbruikt + grijpvoorraad) leegmaken?')) return;
+  
+  // Leeg verbruikte materialen
+  $('matLines').innerHTML = '';
+  
+  // Leeg grijpvoorraad
+  PICKUP = [];
+  try{ localStorage.removeItem(PICKUP_KEY); }catch(e){}
+  
+  refreshVerbruik();
+  toast('Alles geleegd');
+}
+
+
+
+function setPickupTab(which){
+  const grip = $('pickupGrip'), other = $('pickupOther');
+  const t1 = $('tabGrip'), t2 = $('tabOther');
+  if(which === 'other'){
+    grip.classList.add('hidden'); other.classList.remove('hidden');
+    t1.classList.remove('active'); t2.classList.add('active');
+  } else {
+    other.classList.add('hidden'); grip.classList.remove('hidden');
+    t2.classList.remove('active'); t1.classList.add('active');
+  }
+}
+
+function allMaterialsMessage(){
+  const wrk = ($('globalWrk').value||'').trim();
+  const mats = matItems();
+  const hasVer = mats.length > 0;
+  const hasGrip = PICKUP.length > 0;
+
+  const lines = [];
+  
+  // WRK nummer bovenaan als die er is
+  if(wrk) lines.push(`📍 ${wrk}`);
+  
+  // Verbruikte materialen sectie
+  if(hasVer){
+    if(wrk) lines.push(''); // lege regel na WRK
+    lines.push('🔧 VERBRUIKTE MATERIALEN');
+    lines.push('━━━━━━━━━━━━━━━━━━━━');
+    for(const it of mats){
+      const q = it.qty && it.qty !== '1' ? `${it.qty}x ` : '';
+      lines.push(`  ${q}${it.item}`);
+    }
+  }
+  
+  // Grijpvoorraad sectie
+  if(hasGrip){
+    if(hasVer || wrk) lines.push(''); // lege regel tussen secties
+    lines.push('📦 GRIJPVOORRAAD');
+    lines.push('━━━━━━━━━━━━━━━━━━━━');
+    for(const it of PICKUP){
+      const q = it.qty && it.qty !== '1' ? `${it.qty}x ` : '';
+      lines.push(`  ${q}${it.item}`);
+    }
+  }
+  
+  if(!hasVer && !hasGrip){
+    lines.push('Geen materialen ingevuld.');
+  }
+
+  return lines.join('\n').trim();
+}
+
+// Lijst van grijpmaterialen (om te herkennen)
+const GRIP_MATERIALS = ['WD-40', 'Ducttape', 'Purschuim', 'Slotspray', 'Schroeven', 'Cilinders'];
+
+function renderMaterialsVisual(){
+  const container = $('allMatVisual');
+  const clearBtn = $('clearAllBtn');
+  if(!container) return;
+  
+  const wrk = ($('globalWrk').value||'').trim();
+  
+  const mats = matItems();
+  const hasMats = mats.length > 0;
+  const hasPickup = PICKUP.length > 0;
+  
+  if(!hasMats && !hasPickup){
+    container.innerHTML = '<div style="text-align:center;color:var(--muted);padding:30px 10px;font-size:13px;">Nog geen materialen toegevoegd.<br>Gebruik de velden hierboven om materialen toe te voegen.</div>';
+    if(clearBtn) clearBtn.style.display = 'none';
+    return;
+  }
+  
+  if(clearBtn) clearBtn.style.display = 'flex';
+  
+  let html = '';
+  
+  // Verbruikte materialen
+  if(hasMats){
+    html += '<div class="matSection verbruikt">';
+    html += '<div class="matSectionTitle">🔧 Verbruikte materialen</div>';
+    
+    const rows = Array.from($('matLines').children);
+    rows.forEach((row) => {
+      const id = row.dataset.id;
+      const qtyEl = row.querySelector('.matQty');
+      const selEl = row.querySelector('.matSel');
+      const customEl = row.querySelector('.matCustom');
+      
+      const qty = (qtyEl.value||'').trim() || '1';
+      const sel = selEl.value;
+      const custom = (customEl.value||'').trim();
+      const item = (sel === '__custom__') ? custom : (sel || custom);
+      
+      if(!item) return;
+      
+      const displayQty = qty && qty !== '1' ? qty : '1';
+      html += `<div class="matListItem">`;
+      html += `<span class="matListQty">${displayQty}x</span>`;
+      html += `<span class="matListName">${escapeHtml(item)}</span>`;
+      html += `<button class="itemListDel" onclick="removeMatLine(${id})" title="Verwijder">✕</button>`;
+      html += `</div>`;
+    });
+    
+    html += '</div>';
+  }
+  
+  // Grijpvoorraad (magazijnlijst)
+  if(hasPickup){
+    html += '<div class="matSection grijp">';
+    html += '<div class="matSectionTitle">📦 Grijpvoorraad (meenemen)</div>';
+    for(let i = 0; i < PICKUP.length; i++){
+      const it = PICKUP[i];
+      const qty = it.qty && it.qty !== '1' ? it.qty : '1';
+      html += `<div class="matListItem">`;
+      html += `<span class="matListQty">${qty}x</span>`;
+      html += `<span class="matListName">${escapeHtml(it.item)}</span>`;
+      html += `<button class="itemListDel" onclick="removePickup(${i})" title="Verwijder">✕</button>`;
+      html += `</div>`;
+    }
+    html += '</div>';
+  }
+  
+  container.innerHTML = html;
+}
+
+
+function refreshVerbruik(){
+  // render alleen de visuele overzichtslijst (met delete knoppen)
+  renderMaterialsVisual();
+}
+
+// init pickup
+loadPickup();
+
+
+// Extra photos
+let extraCount = 0;
+const EXTRA_MAX = 4;
+function bindFileStatus(inputId, statusId, emptyText){
+  $(inputId).addEventListener('change', ()=>{
+    const f = $(inputId).files && $(inputId).files[0] ? $(inputId).files[0] : null;
+    $(statusId).textContent = f ? `Gekozen: ${f.name}` : (emptyText || '—');
+  });
+}
+bindFileStatus('matOld','matOldS','Geen foto');
+bindFileStatus('matNew','matNewS','Geen foto');
+bindFileStatus('iloq1','iloq1S','Geen foto');
+bindFileStatus('iloq2','iloq2S','Geen foto');
+
+function addExtraPhoto(){
+  if(extraCount >= EXTRA_MAX){ toast('Max 4 extra foto’s'); return; }
+  extraCount++;
+  const id = `matX${extraCount}`;
+  const sId = `matX${extraCount}S`;
+
+  const block = document.createElement('div');
+  block.className = 'itemRow';
+  block.dataset.photoId = id;
+  block.innerHTML = `
+    <div class="toolbar" style="margin-top:0">
+      <span class="badge">Extra foto ${extraCount}</span>
+      <div class="right">
+        <button class="small" onclick="removeExtraPhoto('${id}')">Verwijder</button>
+      </div>
+    </div>
+    <input class="fileInput" id="${id}" type="file" accept="image/*">
+    <button onclick="pickPhoto('${id}')">🖼️/📷 Kies extra foto</button>
+    <div class="smalltxt" id="${sId}">—</div>
+  `;
+  $('matExtras').appendChild(block);
+  bindFileStatus(id, sId, '—');
+}
+function removeExtraPhoto(id){
+  const node = [...$('matExtras').children].find(x=>x.dataset.photoId===id);
+  if(node) node.remove();
+}
+
+// ILOQ
+function iloqMessage(){
+  const wrk = ($('globalWrk').value||'').trim();
+  const il = ($('iloqNo').value||'').trim();
+  const ju = ($('junoNo').value||'').trim();
+  const lines = [];
+  if(wrk) lines.push(wrk);
+  if(il) lines.push('iLoq Sn. : ' + il);
+  lines.push(ju ? 'Juno Sn. : ' + ju : 'Geen Juno!');
+  return lines.join('\n') || '—';
+}
+function refreshIloq(){ $('iloqPrev').textContent = iloqMessage(); }
+
+// Canvas route rows
+let routeId = 0;
+const ROUTE_MAX = 3;
+
+function addRouteRow(kvdName='', routeVal=''){
+  if($('routeRows').children.length >= ROUTE_MAX){
+    toast('Max 3 route-kasten');
+    return;
+  }
+  const id = ++routeId;
+  const wrap = document.createElement('div');
+  wrap.className = 'itemRow';
+  wrap.dataset.id = String(id);
+  wrap.innerHTML = `
+    <div class="row">
+      <div>
+        <label>KVD naam</label>
+        <input class="rkvd" placeholder="Moe-K" value="${escapeHtml(kvdName)}" autocomplete="off">
+      </div>
+      <div>
+        <label>Route</label>
+        <input class="rroute" placeholder="2-1-068" value="${escapeHtml(routeVal)}" autocomplete="off">
+      </div>
+    </div>
+    <div class="tools">
+      <button class="small btnDel" onclick="removeRouteRow(${id})">Verwijder</button>
+      <button class="small btnAdd" onclick="addRouteRow('', '')">+ KVD</button>
+    </div>
+  `;
+  $('routeRows').appendChild(wrap);
+
+  wrap.querySelector('.rkvd').addEventListener('input', refreshCanvas);
+  wrap.querySelector('.rroute').addEventListener('input', refreshCanvas);
+
+  refreshRouteActions();
+  refreshCanvas();
+}
+
+function refreshRouteActions(){
+  const rows = [...$('routeRows').children];
+  rows.forEach((row, idx) => {
+    const addBtn = row.querySelector('.btnAdd');
+    if(!addBtn) return;
+    // show +KVD only on the last row (minder rommel)
+    addBtn.style.display = (idx === rows.length - 1) ? 'inline-block' : 'none';
+  });
+}
+
+function removeRouteRow(id){
+  const node = [...$('routeRows').children].find(x=>x.dataset.id===String(id));
+  if(node) node.remove();
+
+  // zorg dat er altijd minimaal 1 regel blijft
+  if($('routeRows').children.length === 0){
+    addRouteRow('', '');
+    return;
+  }
+
+  refreshRouteActions();
+  refreshCanvas();
+}
+
+function canvasMessage(){
+  const start = ($('c_kvd_start').value||'').trim();
+  const ucc = ($('c_ucc').value||'').trim();
+  const tfc = ($('c_tfc').value||'').trim();
+  const lines = [];
+  if(start) lines.push(start);
+  if(ucc) lines.push('UCC: ' + ucc);
+  if(tfc) lines.push('TFC: ' + tfc);
+
+  const rows = [...$('routeRows').children];
+  for(const r of rows){
+    const k = (r.querySelector('.rkvd').value||'').trim();
+    const rt = (r.querySelector('.rroute').value||'').trim();
+    if(k && rt){
+    lines.push('Kvd ' + k + ': ' + rt);
+  } else {
+    if(k) lines.push('Kvd ' + k);
+    if(rt) lines.push(rt); // NO KVD prefix for route
+  }
+  }
+  return lines.join('\n') || '—';
+}
+function refreshCanvas(){ $('canPrev').textContent = canvasMessage(); }
+
+// Clipboard
+async function copyText(text){
+  try{ await navigator.clipboard.writeText(text); toast('Gekopieerd'); }
+  catch{
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy'); ta.remove();
+    toast('Gekopieerd');
+  }
+}
+
+// Proof image helpers
+async function loadImageFromFile(file){
+  const url = URL.createObjectURL(file);
+  const img = await new Promise((res, rej)=>{
+    const i = new Image();
+    i.onload = ()=>res(i);
+    i.onerror = rej;
+    i.src = url;
+  });
+  URL.revokeObjectURL(url);
+  return img;
+}
+function drawWrap(ctx, text, x, y, maxWidth, lineHeight){
+  const words = (text||'').split(/\s+/);
+  let line = '';
+  let yy = y;
+  for(const w of words){
+    const test = line ? (line + ' ' + w) : w;
+    if(ctx.measureText(test).width > maxWidth && line){
+      ctx.fillText(line, x, yy);
+      line = w;
+      yy += lineHeight;
+    } else line = test;
+  }
+  if(line) ctx.fillText(line, x, yy);
+  return yy + lineHeight;
+}
+async function makeCollageProof({files, labels, footerLines, filenameBase}){
+  const width = 1080, pad = 34, gap = 18, labelH = 58;
+  const imgs = [];
+  for(const f of files){ imgs.push(await loadImageFromFile(f)); }
+
+  const n = imgs.length;
+  const cols = (n <= 2) ? 1 : 2;
+  const rows = Math.ceil(n / cols);
+  const cellW = cols === 1 ? width : Math.floor((width - gap) / 2);
+  const cellH = 620;
+  const gridH = rows * (labelH + cellH) + (rows - 1) * gap;
+
+  const footerLineH = 44, footerBase = 120;
+  const footerH = footerBase + Math.max(1, footerLines.length) * footerLineH;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = gridH + gap + footerH;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#0b1220';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  let idx = 0;
+  for(let r=0;r<rows;r++){
+    for(let c=0;c<cols;c++){
+      if(idx>=n) break;
+      const x = (cols===1) ? 0 : (c * (cellW + gap));
+      const y = r * (labelH + cellH + gap);
+
+      ctx.fillStyle = 'rgba(16,27,51,0.92)';
+      ctx.fillRect(x, y, cellW, labelH);
+
+      ctx.fillStyle = '#eaf0ff';
+      ctx.font = '800 28px system-ui, -apple-system, Segoe UI, Roboto, Arial';
+      const lab = labels[idx] || `Foto ${idx+1}`;
+      ctx.fillText(lab, x+pad, y+40);
+
+      const img = imgs[idx];
+      const iy = y + labelH;
+
+      const sw = img.width, sh = img.height;
+      const tW = cellW, tH = cellH;
+      const sRatio = sw / sh;
+      const tRatio = tW / tH;
+
+      let sx=0, sy=0, sW=sw, sH=sh;
+      if(sRatio > tRatio){ sH = sh; sW = sh * tRatio; sx = Math.floor((sw - sW)/2); }
+      else { sW = sw; sH = sw / tRatio; sy = Math.floor((sh - sH)/2); }
+
+      ctx.drawImage(img, sx, sy, sW, sH, x, iy, tW, tH);
+      idx++;
+    }
+  }
+
+  const fy = canvas.height - footerH;
+  ctx.fillStyle = 'rgba(16,27,51,0.92)';
+  ctx.fillRect(0, fy, width, footerH);
+
+  ctx.fillStyle = '#37d7ff';
+  ctx.font = '900 44px system-ui, -apple-system, Segoe UI, Roboto, Arial';
+  ctx.fillText('M&C', pad, fy + 64);
+
+  ctx.fillStyle = '#eaf0ff';
+  ctx.font = '700 34px system-ui, -apple-system, Segoe UI, Roboto, Arial';
+  let yy = fy + 110;
+  for(const line of footerLines){ yy = drawWrap(ctx, line, pad, yy, width - pad*2, 44); }
+
+  const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.88));
+  return new File([blob], (filenameBase||'bewijs') + '.jpg', {type:'image/jpeg'});
+}
+async function shareOneFileWithText(file, text){
+  if(!navigator.share) return false;
+  try{
+    if(navigator.canShare && !navigator.canShare({files:[file]})) return false;
+    await navigator.share({ files:[file], text });
+    return true;
+  }catch(e){ return false; }
+}
+function getFile(id){
+  const el = $(id);
+  return (el && el.files && el.files[0]) ? el.files[0] : null;
+}
+
+// Share flows
+async function shareMat(){
+  const text = matMessage();
+  const files = [], labels = [];
+  const fOld = getFile('matOld'); if(fOld){ files.push(fOld); labels.push('OUD'); }
+  const fNew = getFile('matNew'); if(fNew){ files.push(fNew); labels.push('NIEUW'); }
+  for(let i=1;i<=EXTRA_MAX;i++){
+    const f = getFile(`matX${i}`);
+    if(f){ files.push(f); labels.push(`Extra ${i}`); }
+  }
+  if(files.length === 0){ await shareTextOnly(text); return; }
+  const proof = await makeCollageProof({ files: files.slice(0,6), labels: labels.slice(0,6), footerLines: text.split('\n'), filenameBase: 'materiaal' });
+  const ok = await shareOneFileWithText(proof, text);
+  if(ok){ toast('Verstuurd'); return; }
+  toast('Delen met foto lukt niet in deze browser. Tekst geopend.');
+  openWA(text);
+}
+async function shareIloq(){
+  const il = ($('iloqNo').value||'').trim();
+  
+  // Check if iLoq is filled and not exactly 8 digits
+  if(il.length > 0 && il.length < 8){
+    alert('iLoq Serienummer moet minimaal 8 cijfers zijn (nu: ' + il.length + ' cijfers)');
+    return;
+  }
+  if(il.length > 8){
+    alert('iLoq Serienummer mag maximaal 8 cijfers zijn (nu: ' + il.length + ' cijfers)');
+    return;
+  }
+  
+  const text = iloqMessage();
+  const files = [], labels = [];
+  const f1 = getFile('iloq1'); if(f1){ files.push(f1); labels.push('ILOQ 1'); }
+  const f2 = getFile('iloq2'); if(f2){ files.push(f2); labels.push('ILOQ 2'); }
+  if(files.length === 0){ await shareTextOnly(text); return; }
+  const proof = await makeCollageProof({ files: files.slice(0,2), labels: labels.slice(0,2), footerLines: text.split('\n'), filenameBase: 'iloq' });
+  const ok = await shareOneFileWithText(proof, text);
+  if(ok){ toast('Verstuurd'); return; }
+  toast('Delen met foto lukt niet in deze browser. Tekst geopend.');
+  openWA(text);
+}
+async function shareCanvas(){
+  const text = canvasMessage();
+  if(!text.trim() || text === '—'){ alert('Vul minimaal de KVD naam in'); return; }
+  await shareTextOnly(text);
+}
+
+// Clear
+function clearMat(){
+  $('matWrkMirror').value = '';
+  $('globalWrk').value = '';
+  if($('iloqWrkMirror')) $('iloqWrkMirror').value = '';
+  $('matLines').innerHTML='';
+  matLineId = 0;
+  addMatLine('', '1');
+  $('matOld').value=''; $('matNew').value='';
+  $('matOldS').textContent='Geen foto'; $('matNewS').textContent='Geen foto';
+  $('matExtras').innerHTML='';
+  extraCount = 0;
+  refreshMat();
+  toast('Leeg');
+}
+function clearIloq(){
+  $('iloqNo').value=''; $('junoNo').value='';
+  if($('iloqWrkMirror')) $('iloqWrkMirror').value = '';
+  $('globalWrk').value = '';
+  if($('matWrkMirror')) $('matWrkMirror').value = '';
+  $('iloq1').value=''; $('iloq2').value='';
+  $('iloq1S').textContent='Geen foto'; $('iloq2S').textContent='Geen foto';
+  refreshIloq();
+  toast('Leeg');
+}
+function clearCanvas(){
+  $('c_kvd_start').value='';
+  $('c_ucc').value='';
+  $('c_tfc').value='';
+  $('routeRows').innerHTML='';
+  routeId = 0;
+  addRouteRow('', '');
+  refreshRouteActions();
+  refreshCanvas();
+  toast('Leeg');
+}
+
+// init
+addMatLine('', '1');
+addRouteRow('', '');
+refreshRouteActions();
+refreshAll();
+function refreshAll(){ refreshMat(); refreshIloq(); refreshCanvas(); refreshVerbruik(); }
+
+// live refresh for Canvas header fields
+$('c_kvd_start').addEventListener('input', refreshCanvas);
+$('c_ucc').addEventListener('input', refreshCanvas);
+$('c_tfc').addEventListener('input', refreshCanvas);
+
+// Consumed dropdown handler
+$('consumedSelect')?.addEventListener('change', function(){
+  const customInput = $('consumedCustom');
+  if(this.value === '__custom__'){
+    customInput.classList.remove('hidden');
+    customInput.focus();
+  } else {
+    customInput.classList.add('hidden');
+    customInput.value = '';
+  }
+});
+
+
+document.getElementById('homeBtn')?.addEventListener('click', ()=>{
+  show('home');
+});
+
+function clearAll(){
+  if(CURRENT === 'home'){
+    $('alarmKast').value = '';
+    $('globalWrk').value = '';
+    if($('matWrkMirror')) $('matWrkMirror').value = '';
+    if($('iloqWrkMirror')) $('iloqWrkMirror').value = '';
+    toast('Kastnaam en WRK geleegd');
+  } else if(CURRENT === 'mat'){
+    clearAllMaterials();
+    $('matWrkMirror').value = '';
+    $('globalWrk').value = '';
+    if($('iloqWrkMirror')) $('iloqWrkMirror').value = '';
+    refreshMat();
+  } else if(CURRENT === 'iloq'){
+    $('iloqNo').value = '';
+    $('junoNo').value = '';
+    if($('iloqWrkMirror')) $('iloqWrkMirror').value = '';
+    $('globalWrk').value = '';
+    if($('matWrkMirror')) $('matWrkMirror').value = '';
+    const iloq1 = $('iloq1'), iloq2 = $('iloq2');
+    if(iloq1) iloq1.value = '';
+    if(iloq2) iloq2.value = '';
+    refreshIloq();
+    toast('ILOQ en WRK geleegd');
+  } else if(CURRENT === 'canvas'){
+    $('c_kvd_start').value = '';
+    $('c_ucc').value = '';
+    $('c_tfc').value = '';
+    $('routeRows').innerHTML = '';
+    addRouteRow('','');
+    refreshCanvas();
+    toast('Canvas geleegd');
+  } else {
+    toast('Niets te legen op deze pagina');
+  }
+}
+
+document.getElementById('clearMini')?.addEventListener('click', ()=>{
+  clearAll();
+});
+
+updateBackFab();
+</script>
+
+<div style="text-align:center;padding:20px 0;opacity:0.5;font-size:12px;">
+  M&C Share Tool v1.0 | 9 feb 2025
+</div>
+<button id="backFab" type="button" aria-label="Terug" onclick="smartBack()"><</button>
+<!-- PWA Service Worker Registration -->
+<script>
+if("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(reg => console.log("Service Worker registered"))
+      .catch(err => console.log("Service Worker registration failed:", err));
+  });
+}
+</script>
+</body>
+</html>
